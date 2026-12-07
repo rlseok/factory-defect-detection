@@ -6,7 +6,6 @@
 #define AppNameEn "Factory Defect Detection"
 #define AppVersion "1.0.0"
 #define Pyw "{app}\python\pythonw.exe"
-#define Launcher """{app}\launcher.py"""
 
 [Setup]
 AppId={{8106F5AB-929A-4092-AA76-F4C545C10595}
@@ -45,21 +44,21 @@ Source: "build\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cre
 Name: "{app}\outputs"
 
 [Icons]
-Name: "{group}\결함 감지 - 대시보드"; Filename: "{#Pyw}"; Parameters: "{#Launcher} dash"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"
-Name: "{group}\결함 감지 - 채팅"; Filename: "{#Pyw}"; Parameters: "{#Launcher} chat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_chat.ico"
-Name: "{group}\결함 감지 - 실시간 검사"; Filename: "{#Pyw}"; Parameters: "{#Launcher} live"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"
-Name: "{group}\초기 설정 다시 열기"; Filename: "{#Pyw}"; Parameters: "{#Launcher} setup"; WorkingDir: "{app}"
-Name: "{group}\검사 서버 끄기"; Filename: "{#Pyw}"; Parameters: "{#Launcher} stop"; WorkingDir: "{app}"
+Name: "{group}\결함 감지 - 대시보드"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" dash"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"
+Name: "{group}\결함 감지 - 채팅"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" chat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_chat.ico"
+Name: "{group}\결함 감지 - 실시간 검사"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" live"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"
+Name: "{group}\초기 설정 다시 열기"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" setup"; WorkingDir: "{app}"
+Name: "{group}\검사 서버 끄기"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" stop"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\결함 감지 - 대시보드"; Filename: "{#Pyw}"; Parameters: "{#Launcher} dash"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"; Tasks: desktopicon
-Name: "{autodesktop}\결함 감지 - 채팅"; Filename: "{#Pyw}"; Parameters: "{#Launcher} chat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_chat.ico"; Tasks: desktopicon
+Name: "{autodesktop}\결함 감지 - 대시보드"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" dash"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_dashboard.ico"; Tasks: desktopicon
+Name: "{autodesktop}\결함 감지 - 채팅"; Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" chat"; WorkingDir: "{app}"; IconFilename: "{app}\assets\demo_chat.ico"; Tasks: desktopicon
 
 [Run]
 ; 설치가 끝나면 초기 설정 화면(브라우저)을 연다
-Filename: "{#Pyw}"; Parameters: "{#Launcher} setup"; WorkingDir: "{app}"; Description: "초기 설정 시작 (PyTorch · 언어 모델 내려받기)"; Flags: postinstall nowait skipifsilent
+Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" setup"; WorkingDir: "{app}"; Description: "초기 설정 시작 (PyTorch · 언어 모델 내려받기)"; Flags: postinstall nowait skipifsilent
 
 [UninstallRun]
-Filename: "{#Pyw}"; Parameters: "{#Launcher} stop"; WorkingDir: "{app}"; RunOnceId: "StopServers"; Flags: runhidden waituntilterminated
+Filename: "{#Pyw}"; Parameters: """{app}\launcher.py"" stop"; WorkingDir: "{app}"; RunOnceId: "StopServers"; Flags: runhidden waituntilterminated
 
 [UninstallDelete]
 ; 첫 실행 때 내려받은 라이브러리(site-packages)와 캐시. 검사 대장·보고서(outputs)는 남긴다.
