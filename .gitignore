@@ -27,5 +27,10 @@ desktop.ini
 
 # 실시간 검사 영상 (Release 로 배포, 크기 초과)
 **/videos/*.mp4
+# 설치 파일 빌드 결과
+installer/build/
+installer/output/
+*.part
+
 # 내려받은 데이터셋
 **/data/

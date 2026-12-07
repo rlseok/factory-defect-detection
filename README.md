@@ -6,6 +6,31 @@
 
 이 폴더에는 결함 검출 모델, 에이전트 코드, 실행 화면, 결과, 작업 기록, 참고자료가 모두 들어 있습니다.
 
+## 설치 (Windows 10/11, 설치 파일)
+
+1. `FactoryDefectDetection-Setup.exe` 를 실행합니다. 관리자 권한 없이 사용자 폴더(`%LOCALAPPDATA%\Programs\FactoryDefectDetection`)에 설치됩니다.
+   설치 파일에는 프로그램, YOLO 모델, 파이썬 실행 환경만 들어 있습니다.
+2. 설치가 끝나면 **초기 설정 화면**이 브라우저로 열립니다 (한국어 / Tiếng Việt / English). [설치 시작]을 누르면 한 번만 내려받습니다.
+   - 그래픽카드 확인 → NVIDIA GPU 가 있으면 GPU 용, 없으면 CPU 용 PyTorch 를 고릅니다 (RTX 20 이후 CUDA 12.8, GTX 10 등은 CUDA 12.6)
+   - PyTorch · 파이썬 라이브러리 (`requirements.txt`)
+   - Ollama (없으면 공식 설치 파일로 설치) · 언어 모델 `qwen3:8b`
+   - 실시간 검사용 컨베이어 영상 (선택, 약 420MB)
+   - 내려받는 양 3~8GB, 10~30분. 끊기면 [다시 시도] 로 이어서 받습니다. 기록: `outputs/logs/setup.log`
+3. 다음부터는 바탕화면의 **결함 감지 - 대시보드 / 채팅** 아이콘으로 바로 열립니다. 인터넷 없이 동작합니다.
+   시작 메뉴에는 실시간 검사, 초기 설정 다시 열기, 검사 서버 끄기도 있습니다.
+
+GPU 를 쓰려면 NVIDIA 그래픽 드라이버는 미리 설치되어 있어야 합니다.
+
+**설치 파일 만들기 (개발자):** `powershell -ExecutionPolicy Bypass -File installer\build.ps1`
+→ 내장형 Python 3.12 + pip 를 붙여 `installer\build\app` 을 만들고, Inno Setup 6 으로 `installer\output\FactoryDefectDetection-Setup.exe` 를 컴파일합니다.
+설치 없이 소스에서 같은 흐름을 쓰려면 `python launcher.py` (처음이면 초기 설정 화면, 이후 대시보드).
+
+| 파일 | 역할 |
+|---|---|
+| `launcher.py` | 바로가기가 실행하는 런처 (`dash` · `chat` · `live` · `setup` · `stop`) |
+| `first_run/` | 초기 설정 화면(`page.html`)과 설치 단계(`steps.py`), 화면 서버(`server.py`) — 표준 라이브러리만 사용 |
+| `installer/build.ps1`, `installer/setup.iss` | 설치 파일 빌드 스크립트, Inno Setup 스크립트 |
+
 ## 실행 화면
 
 | 화면 | 실행 | 내용 |

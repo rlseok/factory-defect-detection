@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초기 설정 · 결함 감지 에이전트</title>
+<style>
+/* 초기 설정 화면: 한 장짜리 카드. 위에 언어, 안내 → 단계 목록(진행 막대) → 완료 시 화면 열기 버튼. 인터넷 글꼴 없이 시스템 글꼴. */
+:root { --bg:#F2F4F6; --card:#FFFFFF; --ink:#191F28; --sub:#6B7684; --line:#E5E8EB; --blue:#3182F6; --green:#00A661; --red:#F04452; --amber:#FF9500; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 'Malgun Gothic','Apple SD Gothic Neo','Segoe UI',sans-serif; }
+main { max-width:720px; margin:40px auto; padding:0 20px; }
+.card { background:var(--card); border-radius:16px; padding:28px 32px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+.top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.top small { color:var(--sub); }
+.lang button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font:inherit; font-size:13px; }
+.lang button[aria-pressed=true] { background:var(--ink); color:#fff; border-color:var(--ink); }
+h1 { font-size:24px; margin:4px 0 8px; }
+.lead { color:var(--sub); margin:0 0 18px; }
+.facts { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+.facts div { background:var(--bg); border-radius:10px; padding:10px 12px; font-size:13px; }
+.facts b { display:block; font-size:16px; }
+label.opt { display:flex; gap:8px; align-items:flex-start; margin:0 0 18px; color:var(--sub); font-size:14px; cursor:pointer; }
+.btn { border:0; border-radius:10px; padding:12px 20px; font:inherit; font-weight:700; cursor:pointer; background:var(--blue); color:#fff; }
+.btn.alt { background:var(--bg); color:var(--ink); }
+.btn:disabled { opacity:.5; cursor:default; }
+.actions { display:flex; gap:10px; flex-wrap:wrap; }
+ol { list-style:none; padding:0; margin:22px 0 0; }
+li { display:grid; grid-template-columns:28px 1fr; gap:4px 10px; padding:12px 0; border-top:1px solid var(--line); }
+.ic { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-size:13px; font-weight:700; background:var(--line); color:var(--sub); }
+li[data-s=run] .ic { background:var(--blue); color:#fff; animation:p 1.2s ease-in-out infinite; }
+li[data-s=ok] .ic, li[data-s=skip] .ic { background:var(--green); color:#fff; }
+li[data-s=fail] .ic { background:var(--red); color:#fff; }
+@keyframes p { 50% { opacity:.55; } }
+.nm { font-weight:600; }
+.dt { grid-column:2; color:var(--sub); font-size:13px; word-break:break-all; }
+li[data-s=fail] .dt { color:var(--red); }
+.bar { grid-column:2; height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
+.bar i { display:block; height:100%; width:0; background:var(--blue); transition:width .4s; }
+.bar.ind i { width:30%; animation:m 1.4s ease-in-out infinite; }
+@keyframes m { from { margin-left:-30%; } to { margin-left:100%; } }
+.msg { margin-top:18px; padding:14px 16px; border-radius:10px; font-size:14px; }
+.msg.ok { background:#E8F7EF; }
+.msg.err { background:#FDECEE; color:#A3202C; }
+details { margin-top:16px; font-size:13px; color:var(--sub); }
+pre { background:#191F28; color:#D1D6DB; border-radius:8px; padding:10px; max-height:220px; overflow:auto; font-size:12px; white-space:pre-wrap; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="top">
+      <small data-t="brand"></small>
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-l="ko">한국어</button>
+        <button type="button" data-l="vi">Tiếng Việt</button>
+        <button type="button" data-l="en">English</button>
+      </div>
+    </div>
+    <h1 data-t="title"></h1>
+    <p class="lead" data-t="lead"></p>
+    <div class="facts">
+      <div><span data-t="f_size"></span><b>3 – 8 GB</b></div>
+      <div><span data-t="f_time"></span><b data-t="f_time_v"></b></div>
+      <div><span data-t="f_net"></span><b data-t="f_net_v"></b></div>
+    </div>
+
+    <div id="intro">
+      <label class="opt"><input type="checkbox" id="video"> <span data-t="video_opt"></span></label>
+      <div class="actions"><button class="btn" id="start" data-t="start"></button></div>
+    </div>
+
+    <ol id="steps"></ol>
+
+    <div class="msg err" id="err" hidden>
+      <div id="err_text"></div>
+      <div class="actions" style="margin-top:10px"><button class="btn" id="retry" data-t="retry"></button></div>
+    </div>
+
+    <div class="msg ok" id="done" hidden>
+      <p style="margin:0 0 12px" data-t="done"></p>
+      <div class="actions">
+        <button class="btn" data-app="dash" data-t="open_dash"></button>
+        <button class="btn alt" data-app="chat" data-t="open_chat"></button>
+        <button class="btn alt" data-app="live" id="open_live" data-t="open_live"></button>
+      </div>
+    </div>
+
+    <details><summary data-t="log"></summary><pre id="log"></pre></details>
+  </div>
+</main>
+<script>
+const T = {
+  ko: {
+    brand: '공장 생산라인 결함 감지 에이전트', title: '처음 한 번만 하는 초기 설정',
+    lead: '검사에 필요한 AI 엔진(PyTorch), 라이브러리, 보고서를 쓰는 언어 모델(Ollama + Qwen)을 내려받아 설치합니다. 끝나면 인터넷 없이 동작합니다.',
+    f_size: '내려받는 양', f_time: '걸리는 시간', f_time_v: '10 – 30분', f_net: '인터넷', f_net_v: '이번 한 번만',
+    video_opt: '실시간 검사용 컨베이어 영상도 받기 (약 420MB, 선택)',
+    start: '설치 시작', retry: '다시 시도', log: '자세한 기록 보기',
+    done: '설정이 끝났습니다. 다음부터는 바탕화면 아이콘으로 바로 열립니다.',
+    open_dash: '대시보드 열기', open_chat: '채팅 화면 열기', open_live: '실시간 검사 열기', opening: '여는 중…',
+    err: '설치가 멈췄습니다. 인터넷 연결을 확인하고 [다시 시도]를 누르세요. 이미 끝난 단계는 건너뜁니다.',
+    s_gpu: '그래픽카드 확인', s_torch: 'AI 엔진 (PyTorch)', s_packages: '프로그램 라이브러리', s_ollama: 'Ollama (언어 모델 실행기)',
+    s_model: '언어 모델 (Qwen)', s_video: '컨베이어 영상 (선택)', s_check: '설치 확인',
+    gpu_found: '{0} → PyTorch {1}', gpu_none: 'NVIDIA 그래픽카드 없음 → PyTorch CPU', already: '이미 설치됨', running: '실행 중',
+    dl_setup: '설치 파일 받는 중 {0}', installing: '설치 중 (1~2분)', starting: '서버 시작 중', have: '이미 있음', ready: '준비됨',
+    not_selected: '선택 안 함', check_gpu: 'PyTorch {0} · GPU 사용', check_cpu: 'PyTorch {0} · GPU 사용 안 함 (CPU)',
+    e_pip: '라이브러리 설치 실패 (종료 코드 {0})', e_ollama_install: 'Ollama 설치를 확인하지 못했습니다. https://ollama.com 에서 직접 설치한 뒤 다시 시도하세요.',
+    e_ollama_up: 'Ollama 가 응답하지 않습니다. 작업 표시줄의 Ollama 를 켠 뒤 다시 시도하세요.', e_model: '모델 받기 실패: {0}',
+    e_check: '설치 확인 실패. 자세한 기록(outputs/logs/setup.log)을 확인하세요.',
+  },
+  vi: {
+    brand: 'Agent phát hiện lỗi dây chuyền sản xuất', title: 'Cài đặt ban đầu (chỉ một lần)',
+    lead: 'Tải và cài đặt engine AI (PyTorch), thư viện và mô hình ngôn ngữ viết báo cáo (Ollama + Qwen). Sau khi xong, chương trình chạy không cần internet.',
+    f_size: 'Dung lượng tải', f_time: 'Thời gian', f_time_v: '10 – 30 phút', f_net: 'Internet', f_net_v: 'Chỉ lần này',
+    video_opt: 'Tải thêm video băng chuyền cho kiểm tra thời gian thực (khoảng 420MB, tùy chọn)',
+    start: 'Bắt đầu cài đặt', retry: 'Thử lại', log: 'Xem nhật ký chi tiết',
+    done: 'Đã cài đặt xong. Từ lần sau, mở trực tiếp bằng biểu tượng trên màn hình nền.',
+    open_dash: 'Mở bảng điều khiển', open_chat: 'Mở màn hình trò chuyện', open_live: 'Mở kiểm tra thời gian thực', opening: 'Đang mở…',
+    err: 'Cài đặt bị dừng. Hãy kiểm tra kết nối internet rồi nhấn [Thử lại]. Các bước đã xong sẽ được bỏ qua.',
+    s_gpu: 'Kiểm tra card đồ họa', s_torch: 'Engine AI (PyTorch)', s_packages: 'Thư viện chương trình', s_ollama: 'Ollama (trình chạy mô hình)',
+    s_model: 'Mô hình ngôn ngữ (Qwen)', s_video: 'Video băng chuyền (tùy chọn)', s_check: 'Kiểm tra cài đặt',
+    gpu_found: '{0} → PyTorch {1}', gpu_none: 'Không có card NVIDIA → PyTorch CPU', already: 'Đã cài', running: 'Đang chạy',
+    dl_setup: 'Đang tải bộ cài {0}', installing: 'Đang cài đặt (1–2 phút)', starting: 'Đang khởi động máy chủ', have: 'Đã có', ready: 'Sẵn sàng',
+    not_selected: 'Không chọn', check_gpu: 'PyTorch {0} · dùng GPU', check_cpu: 'PyTorch {0} · không dùng GPU (CPU)',
+    e_pip: 'Cài thư viện thất bại (mã {0})', e_ollama_install: 'Không xác nhận được Ollama. Hãy tự cài từ https://ollama.com rồi thử lại.',
+    e_ollama_up: 'Ollama không phản hồi. Hãy bật Ollama trên thanh tác vụ rồi thử lại.', e_model: 'Tải mô hình thất bại: {0}',
+    e_check: 'Kiểm tra cài đặt thất bại. Xem nhật ký (outputs/logs/setup.log).',
+  },
+  en: {
+    brand: 'Factory Production Line Defect Detection Agent', title: 'One-time setup',
+    lead: 'Downloads and installs the AI engine (PyTorch), libraries and the language model that writes reports (Ollama + Qwen). After this, everything runs offline.',
+    f_size: 'Download size', f_time: 'Time', f_time_v: '10 – 30 min', f_net: 'Internet', f_net_v: 'This time only',
+    video_opt: 'Also download the conveyor video for live inspection (about 420 MB, optional)',
+    start: 'Start setup', retry: 'Try again', log: 'Show detailed log',
+    done: 'Setup is complete. From now on the desktop icons open the app directly.',
+    open_dash: 'Open dashboard', open_chat: 'Open chat screen', open_live: 'Open live inspection', opening: 'Opening…',
+    err: 'Setup stopped. Check the internet connection and press [Try again]. Finished steps are skipped.',
+    s_gpu: 'Check graphics card', s_torch: 'AI engine (PyTorch)', s_packages: 'Program libraries', s_ollama: 'Ollama (model runner)',
+    s_model: 'Language model (Qwen)', s_video: 'Conveyor video (optional)', s_check: 'Verify installation',
+    gpu_found: '{0} → PyTorch {1}', gpu_none: 'No NVIDIA GPU → PyTorch CPU', already: 'Already installed', running: 'Running',
+    dl_setup: 'Downloading installer {0}', installing: 'Installing (1–2 min)', starting: 'Starting server', have: 'Already present', ready: 'Ready',
+    not_selected: 'Not selected', check_gpu: 'PyTorch {0} · GPU in use', check_cpu: 'PyTorch {0} · no GPU (CPU)',
+    e_pip: 'Library install failed (exit code {0})', e_ollama_install: 'Could not confirm the Ollama install. Install it from https://ollama.com and try again.',
+    e_ollama_up: 'Ollama is not responding. Start Ollama from the taskbar and try again.', e_model: 'Model download failed: {0}',
+    e_check: 'Installation check failed. See the log (outputs/logs/setup.log).',
+  },
+};
+const ICON = { wait: '', run: '…', ok: '✓', skip: '✓', fail: '!' };
+let lang = localStorage.getItem('setup-lang') || (navigator.language || 'ko').slice(0, 2);
+if (!T[lang]) lang = 'ko';
+let last = null;
+
+function t(k) { return T[lang][k] || T.ko[k] || k; }
+// 서버가 보내는 상태 문구: 글자 그대로(로그 한 줄 등) 또는 [키, 인자...] → 고른 언어로
+function tx(d) { return Array.isArray(d) ? t(d[0]).replace(/\{(\d)\}/g, (_, i) => d[1 + +i] ?? '') : d; }
+function setLang(l) {
+  lang = l; localStorage.setItem('setup-lang', l); document.documentElement.lang = l;
+  document.title = t('title') + ' · ' + t('brand');
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  if (last) render(last);
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.l)));
+
+function render(s) {
+  last = s;
+  const ol = document.getElementById('steps');
+  ol.innerHTML = '';
+  if (s.status !== 'idle') {
+    for (const st of s.steps) {
+      const li = document.createElement('li');
+      li.dataset.s = st.status;
+      li.innerHTML = '<span class="ic"></span><span class="nm"></span>';
+      li.querySelector('.ic').textContent = ICON[st.status];
+      li.querySelector('.nm').textContent = t('s_' + st.id) + (st.id === 'model' ? ' · ' + s.llm : '');
+      if (st.detail) { const d = document.createElement('span'); d.className = 'dt'; d.textContent = tx(st.detail); li.appendChild(d); }
+      if (st.status === 'run') {
+        const b = document.createElement('div'); b.className = 'bar' + (st.progress == null ? ' ind' : '');
+        b.innerHTML = '<i></i>'; if (st.progress != null) b.firstChild.style.width = (st.progress * 100).toFixed(1) + '%';
+        li.appendChild(b);
+      }
+      ol.appendChild(li);
+    }
+  }
+  document.getElementById('intro').hidden = s.status !== 'idle';
+  document.getElementById('err').hidden = s.status !== 'failed';
+  document.getElementById('err_text').textContent = t('err');   // 무엇이 실패했는지는 해당 단계 아래에 나온다
+  document.getElementById('done').hidden = s.status !== 'done';
+  document.getElementById('open_live').hidden = !s.video_present;
+  const pre = document.getElementById('log');
+  const atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 4;
+  pre.textContent = s.log.join('\n');
+  if (atEnd) pre.scrollTop = pre.scrollHeight;
+}
+
+async function poll() {
+  try { render(await (await fetch('/state', { cache: 'no-store' })).json()); } catch (e) { /* 서버가 잠깐 바쁨 */ }
+  setTimeout(poll, 1000);
+}
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+document.getElementById('start').addEventListener('click', () => post('/start', { video: document.getElementById('video').checked }));
+document.getElementById('retry').addEventListener('click', () => post('/start', { video: document.getElementById('video').checked }));
+document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', async () => {
+  document.querySelectorAll('[data-app]').forEach(x => x.disabled = true);
+  b.textContent = t('opening');
+  const { url } = await post('/launch', { app: b.dataset.app });
+  (function wait() { fetch(url, { mode: 'no-cors' }).then(() => location.replace(url)).catch(() => setTimeout(wait, 1000)); })();
+}));
+setLang(lang);
+poll();
+</script>
+</body>
+</html>
