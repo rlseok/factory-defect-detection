@@ -6,9 +6,13 @@
 
 이 폴더에는 결함 검출 모델, 에이전트 코드, 실행 화면, 결과, 작업 기록, 참고자료가 모두 들어 있습니다.
 
+> **⬇ 설치 파일 다운로드: [FactoryDefectDetection-Setup.exe (v1.0.0, 약 104 MB)](https://github.com/rlseok/factory-defect-detection/releases/download/v1.0.0/FactoryDefectDetection-Setup.exe)**
+> · [릴리스 페이지](https://github.com/rlseok/factory-defect-detection/releases/tag/v1.0.0)
+> · 받는 법·설치·문제 해결: **[설치 파일 다운로드 가이드](docs/09_설치파일_다운로드_가이드.md)**
+
 ## 설치 (Windows 10/11, 설치 파일)
 
-1. `FactoryDefectDetection-Setup.exe` 를 실행합니다. 관리자 권한 없이 사용자 폴더(`%LOCALAPPDATA%\Programs\FactoryDefectDetection`)에 설치됩니다.
+1. [`FactoryDefectDetection-Setup.exe`](https://github.com/rlseok/factory-defect-detection/releases/download/v1.0.0/FactoryDefectDetection-Setup.exe) 를 내려받아 실행합니다 ("Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행**). 관리자 권한 없이 사용자 폴더(`%LOCALAPPDATA%\Programs\FactoryDefectDetection`)에 설치됩니다.
    설치 파일에는 프로그램, YOLO 모델, 파이썬 실행 환경만 들어 있습니다.
 2. 설치가 끝나면 **초기 설정 화면**이 브라우저로 열립니다 (한국어 / Tiếng Việt / English). [설치 시작]을 누르면 한 번만 내려받습니다.
    - 그래픽카드 확인 → NVIDIA GPU 가 있으면 GPU 용, 없으면 CPU 용 PyTorch 를 고릅니다 (RTX 20 이후 CUDA 12.8, GTX 10 등은 CUDA 12.6)
@@ -56,6 +60,7 @@ GPU 를 쓰려면 NVIDIA 그래픽 드라이버는 미리 설치되어 있어야
 | 5 | [docs/05_에이전트_개발_가이드.md](docs/05_에이전트_개발_가이드.md) | 에이전트 구조, 개발 순서, 코드 뼈대 |
 | 6 | [docs/06_에이전트_구현_기록.md](docs/06_에이전트_구현_기록.md) | **노트북에서 실제로 구현한 것** (agent/, app.py, 실행 방법, 판정 규칙) |
 | 7 | [docs/08_작업_정리와_완성품_트리.md](docs/08_작업_정리와_완성품_트리.md) | 작업 정리(덩어리별)와 완성품 트리 · 진행 상태 |
+| 설치 | [docs/09_설치파일_다운로드_가이드.md](docs/09_설치파일_다운로드_가이드.md) | **설치 파일(exe) 받기 · 설치 · 초기 설정 · 문제 해결** (파이썬 없이 설치할 때) |
 | 참고 | [reference/참고자료_정리.md](reference/참고자료_정리.md) | 문제 정의 요약, 데이터셋 출처·라이선스 |
 
 **노트북 세팅을 끝낸 뒤** 아래 명령으로 모든 것이 동작하는지 한 번에 확인할 수 있습니다 (04 문서 참고).
